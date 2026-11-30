@@ -4,57 +4,577 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Axum App</title>
+    <meta name="theme-color" content="#eef3f0">
+    <title>WakeLAN | 로그인</title>
     <style>
+        :root {
+            color-scheme: light;
+            font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            color: #172a26;
+            background: #eef3f0;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            --ink: #172a26;
+            --muted: #71817b;
+            --line: #dce5e0;
+            --accent: #c6f36a;
+            --green: #21483d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            min-width: 320px;
+            min-height: 100vh;
             margin: 0;
-            background-color: #f4f4f9;
-            font-family: Arial, sans-serif;
+            display: grid;
+            place-items: center;
+            padding: 32px 20px;
+            background-color: #eef3f0;
+            background-image: linear-gradient(rgba(32, 73, 61, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(32, 73, 61, 0.035) 1px, transparent 1px);
+            background-size: 32px 32px;
         }
 
-        .btn {
-            padding: 12px 24px;
-            font-size: 16px;
-            font-weight: bold;
-            color: #ffffff;
-            background-color: #007bff;
-            border: none;
-            border-radius: 6px;
+        button,
+        input {
+            font: inherit;
+        }
+
+        .login-shell {
+            width: min(940px, 100%);
+            min-height: 570px;
+            display: grid;
+            grid-template-columns: 0.88fr 1.12fr;
+            overflow: hidden;
+            border: 1px solid rgba(30, 66, 55, 0.08);
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgba(27, 55, 46, 0.12);
+            animation: arrive 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+
+        .brand-panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+            padding: 38px 36px 30px;
+            overflow: hidden;
+            color: #f4f8f2;
+            background: #21483d;
+        }
+
+        .brand-panel::before,
+        .brand-panel::after {
+            position: absolute;
+            content: "";
+            pointer-events: none;
+        }
+
+        .brand-panel::before {
+            width: 360px;
+            height: 360px;
+            right: -205px;
+            top: 100px;
+            border: 1px solid rgba(198, 243, 106, 0.15);
+            border-radius: 50%;
+            box-shadow: 0 0 0 34px rgba(198, 243, 106, 0.035), 0 0 0 68px rgba(198, 243, 106, 0.025);
+        }
+
+        .brand-panel::after {
+            width: 1px;
+            height: 240px;
+            right: 68px;
+            top: 160px;
+            background: linear-gradient(transparent, rgba(198, 243, 106, 0.32), transparent);
+            transform: rotate(48deg);
+        }
+
+        .brand-lockup,
+        .panel-copy,
+        .network-visual,
+        .panel-foot {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: #f7faf6;
+            font-size: 15px;
+            font-weight: 750;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #21483d;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .panel-copy {
+            margin-top: 74px;
+        }
+
+        .eyebrow {
+            margin: 0 0 16px;
+            color: #c6f36a;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+        }
+
+        .panel-copy h1 {
+            max-width: 390px;
+            margin: 0;
+            font-size: clamp(29px, 3.2vw, 39px);
+            line-height: 1.28;
+            letter-spacing: 0;
+            word-break: keep-all;
+        }
+
+        .panel-copy p:last-child {
+            max-width: 290px;
+            margin: 16px 0 0;
+            color: #c1d1c9;
+            font-size: 13px;
+            line-height: 1.75;
+            word-break: keep-all;
+        }
+
+        .network-visual {
+            height: 90px;
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin: 34px 0 20px;
+        }
+
+        .network-node {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(236, 247, 239, 0.32);
+            border-radius: 50%;
+            color: #dcebe2;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .network-node.core {
+            width: 54px;
+            height: 54px;
+            flex-basis: 54px;
+            border-color: var(--accent);
+            background: rgba(198, 243, 106, 0.12);
+            color: var(--accent);
+            font-size: 11px;
+        }
+
+        .network-node.core::after {
+            position: absolute;
+            inset: -6px;
+            border: 1px solid rgba(198, 243, 106, 0.22);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .network-line {
+            height: 1px;
+            flex: 1 1 22px;
+            max-width: 54px;
+            background: linear-gradient(90deg, rgba(198, 243, 106, 0.7), rgba(236, 247, 239, 0.25));
+        }
+
+        .panel-foot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c1d1c9;
+            font-size: 11px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 4px rgba(198, 243, 106, 0.12);
+        }
+
+        .form-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 58px clamp(36px, 6vw, 72px);
+        }
+
+        .form-heading .eyebrow {
+            margin-bottom: 12px;
+            color: #628071;
+        }
+
+        .form-heading h2 {
+            margin: 0;
+            color: var(--ink);
+            font-size: 28px;
+            line-height: 1.35;
+            letter-spacing: 0;
+        }
+
+        .form-heading p:last-child {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .login-form {
+            display: grid;
+            gap: 19px;
+            margin-top: 32px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .field label {
+            color: #334840;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .field input {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            outline: none;
+            background: #fbfcfb;
+            color: var(--ink);
+            font-size: 14px;
+            transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        }
+
+        .field input::placeholder {
+            color: #a4b0aa;
+        }
+
+        .field input:focus {
+            border-color: #739c83;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(115, 156, 131, 0.13);
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 68px;
+        }
+
+        .reveal-button {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            padding: 5px 3px;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #62746b;
             cursor: pointer;
-            transition: background-color 0.2s ease;
+            font-size: 11px;
+            font-weight: 700;
         }
 
-        .btn:hover {
-            background-color: #0056b3;
+        .reveal-button:hover {
+            color: var(--green);
         }
-    </style>
-    <script>
-        async function postWake() {
-            const response = await fetch('/wake', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ message: 'Wake up!' })
-            });
-            if (response.ok) {
-                const data = await response.json();
-                alert(`Response: ${data.message}`);
-            } else {
-                alert('Error sending wake-up request.');
+
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: -3px;
+        }
+
+        .remember-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #62746b;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .remember-option input {
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            accent-color: #426d58;
+        }
+
+        .submit-button {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 0;
+            border-radius: 5px;
+            background: #21483d;
+            color: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 750;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-1px);
+            background: #183a31;
+        }
+
+        .submit-button:focus-visible,
+        .reveal-button:focus-visible {
+            outline: 3px solid rgba(115, 156, 131, 0.45);
+            outline-offset: 3px;
+        }
+
+        .submit-arrow {
+            font-size: 17px;
+            font-weight: 400;
+            line-height: 1;
+        }
+
+        .form-message {
+            min-height: 18px;
+            margin: -7px 0 0;
+            color: #9a4f3e;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .form-divider {
+            height: 1px;
+            margin: 25px 0 16px;
+            background: #e8ede9;
+        }
+
+        .form-note {
+            margin: 0;
+            color: #88958e;
+            font-size: 11px;
+            line-height: 1.65;
+            text-align: center;
+        }
+
+        @keyframes arrive {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
-    </script>
+
+        @media (max-width: 680px) {
+            body {
+                min-height: 100svh;
+                padding: 18px 14px;
+                background-size: 24px 24px;
+            }
+
+            .login-shell {
+                width: min(440px, 100%);
+                min-height: 0;
+                grid-template-columns: 1fr;
+                border-radius: 8px;
+            }
+
+            .brand-panel {
+                min-height: 156px;
+                padding: 22px 24px 19px;
+            }
+
+            .panel-copy {
+                margin-top: 24px;
+            }
+
+            .panel-copy .eyebrow,
+            .panel-copy p:last-child,
+            .network-visual {
+                display: none;
+            }
+
+            .panel-copy h1 {
+                max-width: none;
+                font-size: 22px;
+            }
+
+            .panel-foot {
+                position: absolute;
+                right: 24px;
+                bottom: 24px;
+            }
+
+            .form-panel {
+                padding: 34px 24px 30px;
+            }
+
+            .form-heading h2 {
+                font-size: 25px;
+            }
+
+            .login-form {
+                margin-top: 26px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
+    <main class="login-shell">
+        <section class="brand-panel" aria-label="WakeLAN 소개">
+            <div class="brand-lockup">
+                <span class="brand-mark" aria-hidden="true">W</span>
+                <span>WakeLAN</span>
+            </div>
 
-    <button class="btn" onclick="postWake()">클릭하세요</button>
+            <div class="panel-copy">
+                <p class="eyebrow">LOCAL NETWORK / CONTROL</p>
+                <h1>내 네트워크에<br>다시 연결하세요.</h1>
+                <p>Wake-on-LAN 기기를 관리하는 공간입니다. 계정으로 로그인해 계속 진행하세요.</p>
+            </div>
 
+            <div class="network-visual" aria-hidden="true">
+                <span class="network-node">WEB</span>
+                <span class="network-line"></span>
+                <span class="network-node core">LAN</span>
+                <span class="network-line"></span>
+                <span class="network-node">HOST</span>
+            </div>
+
+            <div class="panel-foot">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Wake-on-LAN console</span>
+            </div>
+        </section>
+
+        <section class="form-panel" aria-labelledby="login-title">
+            <div class="form-heading">
+                <p class="eyebrow">ACCOUNT ACCESS</p>
+                <h2 id="login-title">로그인</h2>
+                <p>계정 정보를 입력해 주세요.</p>
+            </div>
+
+            <form class="login-form" id="login-form">
+                <div class="field">
+                    <label for="username">아이디</label>
+                    <input id="username" name="username" type="text" autocomplete="username" placeholder="아이디를 입력하세요" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">비밀번호</label>
+                    <div class="password-wrap">
+                        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
+                        <button class="reveal-button" id="password-toggle" type="button" aria-label="비밀번호 표시" aria-pressed="false">표시</button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-option" for="remember">
+                        <input id="remember" name="remember" type="checkbox">
+                        <span>로그인 유지</span>
+                    </label>
+                </div>
+
+                <button class="submit-button" type="submit">
+                    <span>로그인</span>
+                    <span class="submit-arrow" aria-hidden="true">→</span>
+                </button>
+                <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="form-divider"></div>
+            <p class="form-note">WakeLAN · Private network access</p>
+        </section>
+    </main>
+
+    <script>
+        const passwordInput = document.getElementById('password');
+        const passwordToggle = document.getElementById('password-toggle');
+        const loginForm = document.getElementById('login-form');
+        const formMessage = document.getElementById('form-message');
+
+        passwordToggle.addEventListener('click', () => {
+            const isVisible = passwordInput.type === 'text';
+            passwordInput.type = isVisible ? 'password' : 'text';
+            passwordToggle.textContent = isVisible ? '표시' : '숨기기';
+            passwordToggle.setAttribute('aria-label', isVisible ? '비밀번호 표시' : '비밀번호 숨기기');
+            passwordToggle.setAttribute('aria-pressed', String(!isVisible));
+        });
+
+        loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            formMessage.textContent = '';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: passwordInput.value,
+                        remember: document.getElementById('remember').checked
+                    })
+                });
+
+                if (response.ok) {
+                    window.location.replace('/');
+                } else if (response.status === 401) {
+                    formMessage.textContent = '아이디 또는 비밀번호를 확인해 주세요.';
+                } else {
+                    formMessage.textContent = '로그인 요청을 처리할 수 없습니다.';
+                }
+            } catch {
+                formMessage.textContent = '서버에 연결할 수 없습니다.';
+            }
+        });
+    </script>
 </body>
 
 </html>

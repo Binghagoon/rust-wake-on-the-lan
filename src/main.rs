@@ -21,6 +21,8 @@ async fn main() {
         mac_address,
         server_address,
         port,
+        username,
+        password,
     } = env_parser::get_env();
 
     let listener = tokio::net::TcpListener::bind(SocketAddr::from((server_address, port)))
@@ -31,5 +33,5 @@ async fn main() {
             );
         });
 
-    route(listener, mac_address).await;
+    route(listener, mac_address, username, password).await;
 }

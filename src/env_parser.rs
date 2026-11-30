@@ -9,19 +9,37 @@ pub struct ServerConfig {
     pub mac_address: String,
     pub server_address: IpAddr,
     pub port: u16,
+    pub username: Option<String>,
+    pub password: Option<String>,
 }
 pub fn get_env() -> ServerConfig {
     let mac_address: String = get_mac_address();
     let port: u16 = get_port();
     let server_address: IpAddr = get_server_address();
+    let username = get_optional_credential("USERNAME");
+    let password = get_optional_credential("PASSWORD");
+
+    match (&username, &password) {
+        (Some(_), Some(_)) => println!("- Login: enabled"),
+        (None, None) => println!("- Login: disabled"),
+        _ => eprintln!("USERNAME and PASSWORD must both be set; login is disabled"),
+    }
+
     println!("- MAC Address: {}", mac_address);
     println!("- Server: http://{}:{}", server_address, port);
     ServerConfig {
         mac_address,
         server_address,
         port,
+        username,
+        password,
     }
 }
+
+fn get_optional_credential(key: &str) -> Option<String> {
+    env::var(key).ok().filter(|value| !value.trim().is_empty())
+}
+
 fn get_mac_address() -> String {
     let mac_address = env::var("MAC_ADDRESS").expect("MAC_ADDRESS environment variable not set");
 

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#eef3f0">
+    <title>WakeLAN | 기기 깨우기</title>
+    <style>
+        :root {
+            font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+            color: #172a26;
+            background: #eef3f0;
+            --accent: #c6f36a;
+            --green: #21483d;
+            --muted: #71817b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            margin: 0;
+            padding: 24px;
+            background-color: #eef3f0;
+            background-image: linear-gradient(rgba(32, 73, 61, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(32, 73, 61, 0.035) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .wake-panel {
+            width: min(460px, 100%);
+            padding: 36px;
+            border: 1px solid rgba(30, 66, 55, 0.08);
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 24px 70px rgba(27, 55, 46, 0.12);
+            text-align: center;
+            animation: arrive 420ms ease both;
+        }
+
+        .brand-lockup {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #334840;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .signal {
+            position: relative;
+            width: 92px;
+            height: 92px;
+            display: grid;
+            place-items: center;
+            margin: 34px auto 24px;
+            border: 1px solid #dce5e0;
+            border-radius: 50%;
+            background: #f7faf7;
+            color: var(--green);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .signal::before,
+        .signal::after {
+            position: absolute;
+            inset: -8px;
+            border: 1px solid rgba(66, 109, 88, 0.15);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .signal::after {
+            inset: -16px;
+            opacity: 0.6;
+        }
+
+        h1 {
+            margin: 0;
+            color: #172a26;
+            font-size: 26px;
+            line-height: 1.4;
+            letter-spacing: 0;
+        }
+
+        .description {
+            margin: 9px 0 24px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .wake-button {
+            width: 100%;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--green);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 750;
+            transition: background 160ms ease, transform 160ms ease;
+        }
+
+        .wake-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            background: #183a31;
+        }
+
+        .wake-button:focus-visible {
+            outline: 3px solid rgba(115, 156, 131, 0.45);
+            outline-offset: 3px;
+        }
+
+        .wake-button:disabled {
+            cursor: wait;
+            opacity: 0.72;
+        }
+
+        .arrow {
+            font-size: 17px;
+            font-weight: 400;
+            line-height: 1;
+        }
+
+        .status {
+            min-height: 20px;
+            margin: 14px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .status.error {
+            color: #9a4f3e;
+        }
+
+        .status.success {
+            color: #426d58;
+        }
+
+        @keyframes arrive {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            .wake-panel {
+                padding: 30px 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="wake-panel">
+        <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">W</span>
+            <span>WakeLAN</span>
+        </div>
+        <div class="signal" aria-hidden="true">LAN</div>
+        <h1>기기 깨우기</h1>
+        <p class="description">등록된 네트워크 기기에 Wake-on-LAN 신호를 보냅니다.</p>
+        <button class="wake-button" id="wake-button" type="button">
+            <span>기기 깨우기</span>
+            <span class="arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script>
+        const wakeButton = document.getElementById('wake-button');
+        const status = document.getElementById('status');
+
+        wakeButton.addEventListener('click', async () => {
+            wakeButton.disabled = true;
+            status.className = 'status';
+            status.textContent = '신호를 보내는 중...';
+
+            try {
+                const response = await fetch('/wake', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Wake up!' })
+                });
+                const result = await response.json();
+                status.className = response.ok ? 'status success' : 'status error';
+                status.textContent = response.ok
+                    ? '깨우기 신호를 보냈습니다.'
+                    : (result.error || '신호를 보내지 못했습니다.');
+            } catch {
+                status.className = 'status error';
+                status.textContent = '서버에 연결할 수 없습니다.';
+            } finally {
+                wakeButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
