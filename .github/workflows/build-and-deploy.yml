@@ -91,6 +91,11 @@ jobs:
             echo "Set both USERNAME and PASSWORD secrets, or leave both empty." >&2
             exit 1
           fi
+          if [[ -n "$USERNAME" ]]; then
+            echo "Login authentication is enabled."
+          else
+            echo "Login authentication is disabled because USERNAME and PASSWORD secrets are empty."
+          fi
 
           REMOTE="${DEPLOY_USER}@${DEPLOY_HOST}"
           ssh -i "$HOME/.ssh/id_ed25519" -p "$DEPLOY_PORT" "$REMOTE" \
@@ -159,5 +164,22 @@ jobs:
             "${DOCKER_ENV[@]}" \
             -p "127.0.0.1:${HOST_PORT}:3000" \
             "$IMAGE_NAME:$IMAGE_TAG"
+
+          CONTAINER_ENV="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER_NAME")"
+          for expected in "MAC_ADDRESS=$MAC_ADDRESS" "SERVER_ADDRESS=0.0.0.0" "PORT=3000"; do
+            if ! grep -Fqx -- "$expected" <<< "$CONTAINER_ENV"; then
+              echo "Container is missing required environment variable: ${expected%%=*}" >&2
+              exit 1
+            fi
+          done
+          if [[ -n "$USERNAME" ]] && {
+            ! grep -q '^USERNAME=' <<< "$CONTAINER_ENV" ||
+            ! grep -q '^PASSWORD=' <<< "$CONTAINER_ENV"
+          }; then
+            echo "Container is missing configured login environment variables." >&2
+            exit 1
+          fi
+          echo "Container environment verified (values hidden)."
+
           rm -f "$IMAGE_FILE"
           REMOTE_SCRIPT
