@@ -173,7 +173,7 @@ jobs:
           DOCKER_ENV=(
             -e "MAC_ADDRESS=$MAC_ADDRESS"
             -e "SERVER_ADDRESS=0.0.0.0"
-            -e "PORT=3000"
+            -e "PORT=$PORT"
           )
           if [[ -n "$USERNAME" && -n "$PASSWORD" ]]; then
             DOCKER_ENV+=(
@@ -183,10 +183,10 @@ jobs:
           fi
 
           docker run -d \
+            --network=host \
             --name "$CONTAINER_NAME" \
             --restart unless-stopped \
             "${DOCKER_ENV[@]}" \
-            -p "127.0.0.1:${HOST_PORT}:3000" \
             "$IMAGE_NAME:$IMAGE_TAG"
 
           CONTAINER_ENV="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER_NAME")"

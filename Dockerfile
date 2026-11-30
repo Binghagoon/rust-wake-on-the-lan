@@ -16,5 +16,5 @@ RUN apk add --no-cache ca-certificates
 WORKDIR /app
 COPY --from=builder /app/target/release/rust-wake-on-the-lan /app/rust-wake-on-the-lan
 
-EXPOSE 3000
+EXPOSE $PORT
 ENTRYPOINT ["/app/rust-wake-on-the-lan"]
