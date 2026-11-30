@@ -12,6 +12,7 @@ env:
   CONTAINER_NAME: rust-wol
   HOST_PORT: 42178
   DEPLOY_PORT: 22
+  PORT: 3000
 
 jobs:
   build-and-deploy:
@@ -42,6 +43,8 @@ jobs:
           platforms: linux/arm64
           load: true
           tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          build-args: |
+            PORT=${{ env.PORT }}
           cache-from: type=gha,scope=${{ env.IMAGE_NAME }}
           cache-to: type=gha,mode=max,scope=${{ env.IMAGE_NAME }}
 
@@ -145,7 +148,7 @@ jobs:
           REMOTE="${SERVER_USER}@${SERVER_HOST}"
           ssh -i "$HOME/.ssh/id_ed25519" -p "$DEPLOY_PORT" "$REMOTE" bash -s -- \
             "$DEPLOY_PATH" "$CONTAINER_NAME" "$IMAGE_TAG" "$IMAGE_NAME" "$HOST_PORT" \
-            "$MAC_ADDRESS_B64" "$USERNAME_B64" "$PASSWORD_B64" <<'REMOTE_SCRIPT'
+            "$PORT" "$MAC_ADDRESS_B64" "$USERNAME_B64" "$PASSWORD_B64" <<'REMOTE_SCRIPT'
           set -euo pipefail
 
           DEPLOY_PATH="$1"
@@ -153,9 +156,10 @@ jobs:
           IMAGE_TAG="$3"
           IMAGE_NAME="$4"
           HOST_PORT="$5"
-          MAC_ADDRESS="$(printf '%s' "${6#x}" | base64 -d)"
-          USERNAME="$(printf '%s' "${7#x}" | base64 -d)"
-          PASSWORD="$(printf '%s' "${8#x}" | base64 -d)"
+          PORT="$6"
+          MAC_ADDRESS="$(printf '%s' "${7#x}" | base64 -d)"
+          USERNAME="$(printf '%s' "${8#x}" | base64 -d)"
+          PASSWORD="$(printf '%s' "${9#x}" | base64 -d)"
           RELEASE_DIR="$DEPLOY_PATH/releases"
           IMAGE_FILE="$RELEASE_DIR/$CONTAINER_NAME-$IMAGE_TAG.tar.gz"
 
@@ -191,7 +195,7 @@ jobs:
             "$IMAGE_NAME:$IMAGE_TAG"
 
           CONTAINER_ENV="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$CONTAINER_NAME")"
-          for expected in "MAC_ADDRESS=$MAC_ADDRESS" "SERVER_ADDRESS=0.0.0.0" "PORT=3000"; do
+          for expected in "MAC_ADDRESS=$MAC_ADDRESS" "SERVER_ADDRESS=0.0.0.0" "PORT=$PORT"; do
             if ! grep -Fqx -- "$expected" <<< "$CONTAINER_ENV"; then
               echo "Container is missing required environment variable: ${expected%%=*}" >&2
               exit 1
