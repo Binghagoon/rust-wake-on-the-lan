@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE_NAME: rust-wake-on-the-lan
+  IMAGE_NAME: rust-wol
   IMAGE_TAG: latest
   DEPLOY_PATH: /home/github-deploy/rust-wake-on-the-lan
-  CONTAINER_NAME: rust-wake-on-the-lan
+  CONTAINER_NAME: rust-wol
   HOST_PORT: 42178
   DEPLOY_PORT: 22
 
@@ -44,6 +44,16 @@ jobs:
           tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=${{ env.IMAGE_NAME }}
           cache-to: type=gha,mode=max,scope=${{ env.IMAGE_NAME }}
+
+      - name: Verify built image architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          image_platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "${IMAGE_NAME}:${IMAGE_TAG}")"
+          if [[ "$image_platform" != "linux/arm64" ]]; then
+            echo "Expected linux/arm64 image, got ${image_platform}." >&2
+            exit 1
+          fi
 
       - name: Export runtime image
         shell: bash
@@ -145,6 +155,15 @@ jobs:
 
           mkdir -p "$RELEASE_DIR"
           docker load -i "$IMAGE_FILE"
+          IMAGE_PLATFORM="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$IMAGE_NAME:$IMAGE_TAG")"
+          if [[ "$IMAGE_PLATFORM" != "linux/arm64" ]]; then
+            echo "Refusing to start $IMAGE_NAME:$IMAGE_TAG: expected linux/arm64, got $IMAGE_PLATFORM." >&2
+            exit 1
+          fi
+          if [[ "$(uname -m)" != "aarch64" ]]; then
+            echo "This deployment targets aarch64, but the server reports $(uname -m)." >&2
+            exit 1
+          fi
           docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
           DOCKER_ENV=(
             -e "MAC_ADDRESS=$MAC_ADDRESS"
