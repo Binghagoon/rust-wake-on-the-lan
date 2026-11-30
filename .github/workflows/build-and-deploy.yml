@@ -126,6 +126,7 @@ jobs:
           MAC_ADDRESS: ${{ secrets.MAC_ADDRESS }}
           USERNAME: ${{ secrets.USERNAME }}
           PASSWORD: ${{ secrets.PASSWORD }}
+          PORT: ${{ env.PORT }}
         run: |
           set -euo pipefail
           if [[ -n "$USERNAME" && -z "$PASSWORD" || -z "$USERNAME" && -n "$PASSWORD" ]]; then
