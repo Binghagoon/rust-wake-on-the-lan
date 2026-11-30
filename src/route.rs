@@ -6,12 +6,14 @@ use std::process;
 
 use axum::{
     extract::State,
-    http::{header, HeaderMap, HeaderValue, StatusCode},
+    http::{header, HeaderMap, HeaderValue, Request, StatusCode},
     response::{Html, IntoResponse, Response},
     routing::{get, post},
     Json, Router,
 };
 use tokio::net::TcpListener;
+use tower_http::trace::{DefaultOnResponse, TraceLayer};
+use tracing::Level;
 
 #[derive(Serialize)]
 struct EchoResponse {
@@ -42,6 +44,20 @@ struct AppState {
     session_token: String,
 }
 
+fn extract_client_ip(headers: &HeaderMap) -> String {
+    headers
+        .get("x-forwarded-for")
+        .and_then(|value| value.to_str().ok())
+        .map(|value| value.split(',').next().unwrap_or(value).trim().to_string())
+        .or_else(|| {
+            headers
+                .get("x-real-ip")
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_string)
+        })
+        .unwrap_or_else(|| "unknown".to_string())
+}
+
 pub async fn route(
     listener: TcpListener,
     mac_address: String,
@@ -58,20 +74,31 @@ pub async fn route(
         credentials,
         session_token,
     };
-    axum::serve(
-        listener,
-        Router::new()
-            .route("/wake", post(post_wake))
-            .route("/login", post(post_login))
-            .route("/", get(get_index))
-            .with_state(state),
-    )
-    .await
-    .and_then(|_| {
-        println!("Server started");
-        Ok(())
-    })
-    .unwrap_or_else(|e| {
+
+    let app = Router::new()
+        .route("/wake", post(post_wake))
+        .route("/login", post(post_login))
+        .route("/", get(get_index))
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(|request: &Request<_>| {
+                    let client_ip = extract_client_ip(request.headers());
+
+                    tracing::info_span!(
+                        "request",
+                        method = %request.method(),
+                        uri = %request.uri(),
+                        version = ?request.version(),
+                        client_ip = %client_ip,
+                    )
+                })
+                .on_response(DefaultOnResponse::new().level(Level::INFO)),
+        )
+        .with_state(state);
+
+    println!("Server started");
+
+    axum::serve(listener, app).await.unwrap_or_else(|e| {
         eprintln!("Failed to start server: {}", e);
         process::exit(1);
     })
